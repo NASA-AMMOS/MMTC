@@ -99,6 +99,11 @@ Added information on new feature to choose sample set building strategy.
 |Oct 22, 2026
 |Multiple
 |Updates for changes and enhancements to MMTC for 1.7.0, including descriptions of the new autocorrelate, trend, and auto commands.
+
+|Rev I for Rel 1.8.0.
+|TBD 2027
+|Multiple
+|TBD
 |===
 
 
@@ -860,6 +865,14 @@ Only TimeCorrelationConfigProperties.xml has been changed in this release:
 |
 
 |===
+
+==== MMTC 1.8.0 changes
+
+===== Features & behavior changes
+
+===== Output product changes
+
+===== Configuration changes
 
 == Adapting MMTC to a Mission
 
