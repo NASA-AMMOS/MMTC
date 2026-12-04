@@ -1945,7 +1945,7 @@ Defaults to 9 digits if key isn't included in config or if the value provided ca
 |autocorrelate.trigger.periodic.minTimeBetweenCorrelationsHours
 |OPTIONAL
 |INT
-|The minimum time between correlations, specified in hours.  For instance, if it is desired that new correlations should be spaced no more closely than once every 12 hours, this value should be set to `12`.
+|The minimum time between new correlation triplets, specified in hours.  For instance, if it is desired that new correlation triplets should be spaced no closer than once every 12 hours, this value should be set to `12`.
 
 |autocorrelate.trigger.scetError.enabled
 |OPTIONAL
