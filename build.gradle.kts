@@ -4,7 +4,7 @@ import com.netflix.gradle.plugins.rpm.Rpm
 
 plugins {
     distribution
-    id("com.netflix.nebula.ospackage") version "11.11.2"
+    id("com.netflix.nebula.ospackage") version "14.0.3"
     id("mmtc.java-conventions")
 }
 
@@ -58,7 +58,7 @@ val asciidoctor = tasks.register<JavaExec>("userGuidePdf") {
     )
 }
 
-val createDistDir = tasks.register("createDistDir") {
+val createDistDir = tasks.register<Exec>("createDistDir") {
     inputs.files("mmtc-core/bin/mmtc")
     inputs.files("mmtc-core/build/libs/mmtc-core-" + project.version + "-app.jar")
     inputs.files("mmtc-plugin-ampcs/build/libs/mmtc-plugin-ampcs-" + project.version + ".jar")
@@ -67,16 +67,12 @@ val createDistDir = tasks.register("createDistDir") {
     dependsOn("mmtc-plugin-ampcs:jar")
     dependsOn(":userGuidePdf")
 
-    doLast {
-        exec {
-            commandLine("bash", "create-dist.sh", project.version, "cli")
-        }
-    }
+    commandLine("bash", "create-dist.sh", project.version, "cli")
 
     outputs.dir("build/mmtc-dist-tmp")
 }
 
-val createWebAppDistDir = tasks.register("createWebappDistDir") {
+val createWebAppDistDir = tasks.register<Exec>("createWebappDistDir") {
     inputs.files("mmtc-core/bin/mmtc")
     inputs.files("mmtc-core/build/libs/mmtc-core-" + project.version + "-app.jar")
     inputs.files("mmtc-plugin-ampcs/build/libs/mmtc-plugin-ampcs-" + project.version + ".jar")
@@ -87,11 +83,7 @@ val createWebAppDistDir = tasks.register("createWebappDistDir") {
     dependsOn(":userGuidePdf")
     dependsOn("mmtc-webapp:jar")
 
-    doLast {
-        exec {
-            commandLine("bash", "create-dist.sh", project.version, "webapp")
-        }
-    }
+    commandLine("bash", "create-dist.sh", project.version, "webapp")
 
     outputs.dir("build/mmtc-webapp-dist-tmp")
 }
@@ -104,24 +96,19 @@ val mmtcEl8Rpm = tasks.register<Rpm>("mmtcEl8Rpm") {
     archStr = "x86_64"
     os = org.redline_rpm.header.Os.LINUX
 
-    preInstall(file(projectDir.toPath().resolve("rpm-scripts/pre-install.sh")))
-    postInstall(file(projectDir.toPath().resolve("rpm-scripts/post-install.sh")))
+    preInstall(layout.projectDirectory.file("rpm-scripts/pre-install.sh").asFile)
+    postInstall(layout.projectDirectory.file("rpm-scripts/post-install.sh").asFile)
 
-    user(this, "mmtc")
-    permissionGroup(this, "mmtc")
+    user = "mmtc"
+    permissionGroup = "mmtc"
 
-    //make the RPM relocatable using prefix(). however, also set the default location using into();
-    //otherwise, if you install without specifying a custom "--prefix", it gets installed in /usr
-    //(at least that's what happened in my local testing).
+    // set the default location using into(), and also make it relocatable using prefix()
     prefix("/opt/local/mmtc")
     into("/opt/local/mmtc")
 
-    //copy the distribution folder, preserving permissions since they're already correct.
-    //NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
-    from(projectDir.toPath().resolve("build/mmtc-dist-tmp"))
-
-    //NOTE: create-dist.sh updates bin/mmtc to point to the correct (newly installed) jar file,
-    //so we no longer create a symlink at lib/mmtc.jar
+    // copy the distribution folder, preserving permissions since they're already correct
+    // NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
+    from(layout.buildDirectory.dir("mmtc-dist-tmp"))
 }
 
 val mmtcEl9Rpm = tasks.register<Rpm>("mmtcEl9Rpm") {
@@ -132,24 +119,19 @@ val mmtcEl9Rpm = tasks.register<Rpm>("mmtcEl9Rpm") {
     archStr = "x86_64"
     os = org.redline_rpm.header.Os.LINUX
 
-    preInstall(file(projectDir.toPath().resolve("rpm-scripts/pre-install.sh")))
-    postInstall(file(projectDir.toPath().resolve("rpm-scripts/post-install.sh")))
+    preInstall(layout.projectDirectory.file("rpm-scripts/pre-install.sh").asFile)
+    postInstall(layout.projectDirectory.file("rpm-scripts/post-install.sh").asFile)
 
-    user(this, "mmtc")
-    permissionGroup(this, "mmtc")
+    user = "mmtc"
+    permissionGroup = "mmtc"
 
-    //make the RPM relocatable using prefix(). however, also set the default location using into();
-    //otherwise, if you install without specifying a custom "--prefix", it gets installed in /usr
-    //(at least that's what happened in my local testing).
+    // set the default location using into(), and also make it relocatable using prefix()
     prefix("/opt/local/mmtc")
     into("/opt/local/mmtc")
 
-    //copy the distribution folder, preserving permissions since they're already correct.
-    //NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
-    from(projectDir.toPath().resolve("build/mmtc-dist-tmp"))
-
-    //NOTE: create-dist.sh updates bin/mmtc to point to the correct (newly installed) jar file,
-    //so we no longer create a symlink at lib/mmtc.jar
+    // copy the distribution folder, preserving permissions since they're already correct
+    // NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
+    from(layout.buildDirectory.dir("mmtc-dist-tmp"))
 }
 
 // fix for Rpm task setting incorrect digests in RPM metadata
@@ -170,24 +152,19 @@ val mmtcWebAppEl8Rpm = tasks.register<Rpm>("mmtcWebAppEl8Rpm") {
     archStr = "x86_64"
     os = org.redline_rpm.header.Os.LINUX
 
-    preInstall(file(projectDir.toPath().resolve("rpm-scripts/pre-install.sh")))
-    postInstall(file(projectDir.toPath().resolve("rpm-scripts/post-install.sh")))
+    preInstall(layout.projectDirectory.file("rpm-scripts/pre-install.sh").asFile)
+    postInstall(layout.projectDirectory.file("rpm-scripts/post-install.sh").asFile)
 
-    user(this, "mmtc")
-    permissionGroup(this, "mmtc")
+    user = "mmtc"
+    permissionGroup = "mmtc"
 
-    //make the RPM relocatable using prefix(). however, also set the default location using into();
-    //otherwise, if you install without specifying a custom "--prefix", it gets installed in /usr
-    //(at least that's what happened in my local testing).
+    // set the default location using into(), and also make it relocatable using prefix()
     prefix("/opt/local/mmtc")
     into("/opt/local/mmtc")
 
-    //copy the distribution folder, preserving permissions since they're already correct.
-    //NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
-    from(projectDir.toPath().resolve("build/mmtc-webapp-dist-tmp"))
-
-    //NOTE: create-dist.sh updates bin/mmtc to point to the correct (newly installed) jar file,
-    //so we no longer create a symlink at lib/mmtc.jar
+    // copy the distribution folder, preserving permissions since they're already correct
+    // NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
+    from(layout.buildDirectory.dir("mmtc-webapp-dist-tmp"))
 }
 
 val mmtcWebAppEl9Rpm = tasks.register<Rpm>("mmtcWebAppEl9Rpm") {
@@ -199,24 +176,19 @@ val mmtcWebAppEl9Rpm = tasks.register<Rpm>("mmtcWebAppEl9Rpm") {
     archStr = "x86_64"
     os = org.redline_rpm.header.Os.LINUX
 
-    preInstall(file(projectDir.toPath().resolve("rpm-scripts/pre-install.sh")))
-    postInstall(file(projectDir.toPath().resolve("rpm-scripts/post-install.sh")))
+    preInstall(layout.projectDirectory.file("rpm-scripts/pre-install.sh").asFile)
+    postInstall(layout.projectDirectory.file("rpm-scripts/post-install.sh").asFile)
 
-    user(this, "mmtc")
-    permissionGroup(this, "mmtc")
+    user = "mmtc"
+    permissionGroup = "mmtc"
 
-    //make the RPM relocatable using prefix(). however, also set the default location using into();
-    //otherwise, if you install without specifying a custom "--prefix", it gets installed in /usr
-    //(at least that's what happened in my local testing).
+    // set the default location using into(), and also make it relocatable using prefix()
     prefix("/opt/local/mmtc")
     into("/opt/local/mmtc")
 
-    //copy the distribution folder, preserving permissions since they're already correct.
-    //NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
-    from(projectDir.toPath().resolve("build/mmtc-webapp-dist-tmp"))
-
-    //NOTE: create-dist.sh updates bin/mmtc to point to the correct (newly installed) jar file,
-    //so we no longer create a symlink at lib/mmtc.jar
+    // copy the distribution folder, preserving permissions since they're already correct
+    // NOTE: this doesn't seem to set *directory* permissions, so we use post-install.sh for that.
+    from(layout.buildDirectory.dir("mmtc-webapp-dist-tmp"))
 }
 
 // fix for Rpm task setting incorrect digests in RPM metadata
@@ -274,15 +246,12 @@ tasks.getByName("installMmtcWebAppDist") {
     dependsOn(createWebAppDistDir)
 }
 
-val demoZip = tasks.register("demoZip") {
+val demoZip = tasks.register<Exec>("demoZip") {
     dependsOn(tasks.build)
     dependsOn(createDistDir)
 
-    doLast {
-        exec {
-            commandLine("bash", "create-demo-zip.sh", project.version)
-        }
-    }
+    commandLine("bash", "create-demo-zip.sh", project.version)
+
     outputs.dir("build/mmtc-demo-tmp")
 }
 
