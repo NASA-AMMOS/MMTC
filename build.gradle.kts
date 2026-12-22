@@ -220,12 +220,18 @@ distributions {
 
 tasks.distZip {
     dependsOn(createDistDir)
+
+    // this retains the permissions as set on the filesystem, instead of normalizing them per default Gradle 9.x+ behavior
+    useFileSystemPermissions()
 }
 
 tasks.distTar {
     dependsOn(createDistDir)
     compression = Compression.GZIP
     archiveExtension.set("tar.gz")
+
+    // this retains the permissions as set on the filesystem, instead of normalizing them per default Gradle 9.x+ behavior
+    useFileSystemPermissions()
 }
 
 tasks.installDist {
@@ -234,12 +240,18 @@ tasks.installDist {
 
 tasks.getByName<Zip>("mmtcWebAppDistZip") {
     dependsOn(createWebAppDistDir)
+
+    // this retains the permissions as set on the filesystem, instead of normalizing them per default Gradle 9.x+ behavior
+    useFileSystemPermissions()
 }
 
 tasks.getByName<Tar>("mmtcWebAppDistTar") {
     dependsOn(createWebAppDistDir)
     compression = Compression.GZIP
     archiveExtension.set("tar.gz")
+
+    // this retains the permissions as set on the filesystem, instead of normalizing them per default Gradle 9.x+ behavior
+    useFileSystemPermissions()
 }
 
 tasks.getByName("installMmtcWebAppDist") {
