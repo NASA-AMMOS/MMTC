@@ -5,6 +5,7 @@ import edu.jhuapl.sd.sig.mmtc.cfg.app.MmtcConfig;
 import edu.jhuapl.sd.sig.mmtc.cfg.app.MmtcConfigWithTlmSource;
 import edu.jhuapl.sd.sig.mmtc.correlation.config.TimeCorrelationRunConfig;
 import edu.jhuapl.sd.sig.mmtc.products.model.RawTelemetryTable;
+import edu.jhuapl.sd.sig.mmtc.tlm.persistence.cache.TelemetryCache;
 import edu.jhuapl.sd.sig.mmtc.util.CdsTimeCode;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.logging.log4j.LogManager;
@@ -87,10 +88,8 @@ public class RawTelemetryTableTelemetrySource implements TelemetrySource {
     @Override
     public void checkCorrelationConfiguration(TimeCorrelationRunConfig config) throws MmtcException {
         Set<String> enabledFilters = config.getFilters().keySet();
-        if (
-                enabledFilters.contains(TimeCorrelationRunConfig.VALID_FILTER)
-        ) {
-            String errorString = "When using the RawTelemetryTable telemetry source, the " +
+        if (! config.getRawTlmTableReadFromCache() && enabledFilters.contains(TimeCorrelationRunConfig.VALID_FILTER)) {
+            String errorString = "When reading a RawTelemetryTable CSV file, the " +
                     TimeCorrelationRunConfig.VALID_FILTER +
                     " filters are not applicable and must be disabled by setting the configuration options " +
                     "filter.<filter name>.enabled to false.";
@@ -99,7 +98,7 @@ public class RawTelemetryTableTelemetrySource implements TelemetrySource {
     }
 
     /**
-     * Read each record from the table and attempt to parse the SCLK, ERT, and
+     * Replay cached samples or read each CSV record and attempt to parse the SCLK, ERT, and
      * other data. If the ERT is within the specified time range, add it to the
      * list of samples to return.
      *
@@ -110,6 +109,10 @@ public class RawTelemetryTableTelemetrySource implements TelemetrySource {
      */
     @Override
     public List<FrameSample> getSamplesInRange(OffsetDateTime start, OffsetDateTime stop) throws MmtcException {
+        if (config.getRawTlmTableReadFromCache()) {
+            return TelemetryCache.readCachedSamples(rawTlmTable.getPath(), start, stop);
+        }
+
         rawTlmTable.resetParser();
 
         final String dateTimePattern = config.getRawTlmTableDateTimePattern();

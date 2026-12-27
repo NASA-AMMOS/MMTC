@@ -7,6 +7,7 @@ import edu.jhuapl.sd.sig.mmtc.tlm.persistence.model.OffsetDateTimeRangeEntity;
 import edu.jhuapl.sd.sig.mmtc.util.TimeConvert;
 import org.jdbi.v3.core.Handle;
 
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +55,10 @@ class TelemetrySqliteCacheDatabaseOperations {
                 .list()
                 .stream()
                 .map(FrameSampleEntity::toFrameSample)
-                .filter(fs -> ! (TimeConvert.parseIsoDoyUtcStr(fs.getErtStr()).isAfter(queryRange.getStop())))
+                .filter(fs -> {
+                    final OffsetDateTime ert = TimeConvert.parseIsoDoyUtcStr(fs.getErtStr());
+                    return ! ert.isBefore(queryRange.getStart()) && ! ert.isAfter(queryRange.getStop());
+                })
                 .collect(Collectors.toList());
     }
 

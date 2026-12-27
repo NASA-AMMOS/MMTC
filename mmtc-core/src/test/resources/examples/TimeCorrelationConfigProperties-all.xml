@@ -36,6 +36,7 @@
 
     <!-- Options for built-in Raw TLM Table telemetry source -->
     <entry key="telemetry.source.plugin.rawTlmTable.tableFile.path"></entry>
+    <entry key="telemetry.source.plugin.rawTlmTable.readFromCache">false</entry>
     <entry key="telemetry.source.plugin.rawTlmTable.readDownlinkDataRate"></entry>
 
     <entry key="telemetry.tkOscTempWindowSec"></entry>

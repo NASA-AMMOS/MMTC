@@ -55,6 +55,19 @@ public class TelemetryCache {
         }
     }
 
+    /**
+     * Read stored samples without filling gaps from the original source or changing query coverage.
+     */
+    public static List<FrameSample> readCachedSamples(Path cacheFilepath, OffsetDateTime startErt, OffsetDateTime stopErt) throws MmtcException {
+        final OffsetDateTimeRange queryRange = new OffsetDateTimeRange(startErt, stopErt);
+        try {
+            final Jdbi db = Jdbi.create("jdbc:sqlite:" + cacheFilepath.toUri().toASCIIString() + "?mode=ro");
+            return db.withHandle(handle -> TelemetrySqliteCacheDatabaseOperations.readFrameSamples(handle, queryRange));
+        } catch (RuntimeException e) {
+            throw new MmtcException("Unable to read telemetry cache " + cacheFilepath, e);
+        }
+    }
+
     public synchronized List<FrameSample> getSamplesInRange(OffsetDateTime startErt, OffsetDateTime stopErt) throws MmtcException {
         return jdbi.withHandle(handle -> frameSampleCache.getSamplesInRange(handle, startErt, stopErt));
     }
