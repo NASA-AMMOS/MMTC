@@ -205,6 +205,15 @@ class TelemetryCacheTest {
                 originalSamples,
                 jdbi.withHandle(handle -> TelemetrySqliteCacheDatabaseOperations.readFrameSamples(handle, new OffsetDateTimeRange(odt("2024-360T00:00:00"), odt("2024-361T00:00:00"))))
         );
+
+        // Replay the stored fields even when the cache has no query history.
+        when(config.getString("telemetry.source.plugin.rawTlmTable.tableFile.path")).thenReturn(cacheFilepath.toString());
+        when(config.getBoolean("telemetry.source.plugin.rawTlmTable.readFromCache", false)).thenReturn(true);
+        vanillaRawTlmTableSource.applyConfiguration(config);
+        OffsetDateTime start = odt(fs1.getErtStr());
+        OffsetDateTime stop = odt(fs3.getErtStr());
+        assertEquals(Arrays.asList(fs1, fs2, fs3), vanillaRawTlmTableSource.getSamplesInRange(start, stop));
+        assertEquals(Arrays.asList(fs2), vanillaRawTlmTableSource.getSamplesInRange(start.plusNanos(1), stop.minusNanos(1)));
     }
 
     @Test

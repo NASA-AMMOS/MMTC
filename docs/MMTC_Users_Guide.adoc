@@ -894,7 +894,7 @@ A mission must choose a certain Telemetry Source implementation to use, either r
 
 MMTC includes the following Telemetry Source plugin implementations:
 
-* a 'Raw Telemetry Table' Telemetry Source implementation (which reads time correlation telemetry from a CSV file)
+* a 'Raw Telemetry Table' Telemetry Source implementation (which reads time correlation telemetry from a CSV file or an MMTC SQLite cache)
 * two AMPCS Telemetry Sources (which retrieve telemetry from a local AMPCS installation)
 
 The Telemetry Source is chosen and configured by configuration supplied in TimeCorrelationConfigProperties.xml.  For example, to use the built-in Raw Telemetry Table plugin, the following configuration might be used:
@@ -1195,7 +1195,16 @@ Plugins that aren't included with MMTC and which are obtained from other sources
 
 MMTC creates and writes to a cumulative output file called the Raw Telemetry Table. The Raw Telemetry Table stores a record of the raw time correlation data that were used to perform all previous time correlations. MMTC appends to it each time it runs. This file can also serve as an input, thus allowing time correlation computations to be rerun. This is useful in I&T environments where TK packets are not available or when there is a need to reprocess time correlations. This need can arise due to errors having occurred in the previous runs or when an improved spacecraft ephemeris is available that will provide for more accuracy.
 
-When the *telemetry.source.name* configuration parameter is set to `rawTlmTable`, MMTC will read its input from the Raw Telemetry Table indicated in the *telemetry.source.plugin.rawTlmTable.tableFile.path* configuration parameter. The fields in the Time History File that would normally contain ancillary data from telemetry will be empty.
+When *telemetry.source.name* is set to `rawTlmTable`, MMTC reads a Raw Telemetry Table CSV file by default. To replay frame samples cached by any MMTC telemetry source, use an existing MMTC SQLite cache as input:
+
+[source,xml]
+----
+<entry key="telemetry.source.name">rawTlmTable</entry>
+<entry key="telemetry.source.plugin.rawTlmTable.tableFile.path">/data/mission.sqlite</entry>
+<entry key="telemetry.source.plugin.rawTlmTable.readFromCache">true</entry>
+----
+
+Leave `telemetry.cacheFilePath` unset for replay. MMTC opens the input cache read-only and returns only the samples stored in the requested ERT range, without querying the original source. Cached samples retain their data rates and validity flags. The CSV option `telemetry.source.plugin.rawTlmTable.readDownlinkDataRate` does not apply to cached samples. In both modes, the fields in the Time History File that would normally contain ancillary data from telemetry will be empty.
 
 === AMPCS Telemetry Sources
 
@@ -1543,8 +1552,12 @@ When using the AMPCS plugin that ships with MMTC, valid values for telemetry.sou
 |telemetry.source.plugin.rawTlmTable.tableFile.path
 |CONDITIONAL
 |STR
-|The path to the input Raw Telemetry Table file. This parameter is ignored if telemetry.
-source.name is not set to rawTlmTable.
+|The path to the input Raw Telemetry Table CSV file or MMTC SQLite cache. This parameter is ignored if telemetry.source.name is not set to rawTlmTable.
+
+|telemetry.source.plugin.rawTlmTable.readFromCache
+|OPTIONAL
+|BOOL
+|Set to true to read an existing MMTC SQLite cache at telemetry.source.plugin.rawTlmTable.tableFile.path and leave telemetry.cacheFilePath unset. Defaults to false (CSV). This parameter is ignored if telemetry.source.name is not set to rawTlmTable.
 
 |telemetry.source.pluginDirectory
 |CONDITIONAL

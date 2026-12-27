@@ -20,6 +20,7 @@ import edu.jhuapl.sd.sig.mmtc.products.definition.*;
 import edu.jhuapl.sd.sig.mmtc.products.model.kernel.sclk.SclkKernel;
 import edu.jhuapl.sd.sig.mmtc.products.migration.BuiltInOutputProductMigrationManager;
 import edu.jhuapl.sd.sig.mmtc.tlm.CachingTelemetrySource;
+import edu.jhuapl.sd.sig.mmtc.tlm.RawTelemetryTableTelemetrySource;
 import edu.jhuapl.sd.sig.mmtc.tlm.TelemetrySource;
 import edu.jhuapl.sd.sig.mmtc.tlm.selection.TelemetrySelectionStrategy;
 
@@ -330,6 +331,9 @@ public class MmtcConfig {
         }
 
         if (isTelemetrySourceCachingEnabled()) {
+            if (tlmSource instanceof RawTelemetryTableTelemetrySource && getRawTlmTableReadFromCache()) {
+                throw new MmtcException("Leave telemetry.cacheFilePath unset when replaying a telemetry cache.");
+            }
             logger.info("Loaded telemetry source {} with caching enabled", tlmSource.getName());
             return new CachingTelemetrySource(getTelemetrySourceCacheLocation(), tlmSource);
         } else {
@@ -1368,6 +1372,10 @@ public class MmtcConfig {
      */
     public String getRawTlmTableDateTimePattern() {
         return timeCorrelationConfig.getConfig().getString("table.rawTelemetryTable.dateTimePattern");
+    }
+
+    public boolean getRawTlmTableReadFromCache() {
+        return getBoolean("telemetry.source.plugin.rawTlmTable.readFromCache", false);
     }
 
     public boolean getRawTlmTableReadDownlinkDataRate() {
